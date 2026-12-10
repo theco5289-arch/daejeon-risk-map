@@ -17,7 +17,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BBOX = dict(minX=127.4165, maxX=127.4415, minY=36.3225, maxY=36.3395)
+BBOX = dict(minX=127.27, maxX=127.565, minY=36.18, maxY=36.435)  # 대전 동·중·서구 일대
 URL = "https://openapi.its.go.kr:9443/trafficInfo"
 ACCESS_SPEED = 10 / 3.6  # 건물↔노드 접근 구간 (m/s)
 FIRE_ACCESS_SPEED = 20 / 3.6  # 소방서↔노드 접근 구간 (m/s)

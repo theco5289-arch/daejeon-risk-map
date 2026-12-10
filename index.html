@@ -3,29 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>대전역 재난위험지도</title>
-<meta name="claude:search" content="대전역 일대를 대상으로 한 도시안전 재난위험지도 플랫폼 화면이다. 오픈스트리트맵 도로·하천·건물 위에 위험을 표시한다. 침수·화재·인파 밀집 시나리오와 시간당 강우량을 바꿔 가며 건물별 위험지수와 안전점수를 지도에서 확인하고, 건물·대피소·CCTV를 눌러 상세 정보를 본다. 좌측 레이어 패널, 가운데 벡터 지도, 우측 상세 패널, 하단 우선 관리 건물 표로 구성된 GIS 관제 화면 형태다.">
+<title>대전 동·중·서구 재난위험지도</title>
+<meta name="description" content="대전 동구·중구·서구 건물 11만 7천 동의 침수·화재·인파 밀집 위험과 안전점수, 소방 도달시간을 보여 주는 개인 테스트용 웹 지도">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 /* VOICE 차분한 관제 화면, 수치와 지도가 주인공
-   IDEA 지자체 상황실 벽면의 위험지도 한 장
-   PICTURE 대전역 일대 개략 벡터 지도, 건물마다 위험색
+   IDEA 지자체 상황실 벽면의 위험지도
+   PICTURE 대전 동·중·서구 건물마다 위험색을 입힌 지도
    COLOUR 종이색 지면, 하천 청색, 위험은 황색에서 적색, 강조는 주홍
    TYPE Noto Sans KR 네 단계, LAYOUT 좌 레이어, 중 지도, 우 상세, 하단 표 */
-:root{color-scheme:light dark;--bg:light-dark(#f3f2ed,#101419);--panel:light-dark(#fff,#181d24);--ink:light-dark(#15202b,#e6eaee);--mute:light-dark(#5b6670,#97a2ad);--line:light-dark(#d8d9d3,#2a313a);--land:light-dark(#ebe9e1,#171c22);--road:light-dark(#fff,#38414c);--water:light-dark(#4b8bc6,#3b7db6);--acc:#d4482c;--good:#2a8a63}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ed,#101419);--panel:light-dark(#fff,#181d24);--ink:light-dark(#15202b,#e6eaee);--mute:light-dark(#5b6670,#97a2ad);--line:light-dark(#d8d9d3,#2a313a);--water:#3b7db6;--acc:#d4482c;--good:#2a8a63}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Malgun Gothic","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
 button,select,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-
-<style>
-.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;padding:20px max(3vw,14px) 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;padding:18px max(3vw,14px) 12px;border-bottom:1px solid var(--line);background:var(--panel)}
 .top h1{font-size:clamp(22px,2.6vw,30px);font-weight:700}
 .top p{margin:4px 0 0;color:var(--mute);font-size:13px}
 .kpis{display:flex;flex-wrap:wrap;gap:8px}
@@ -34,23 +29,13 @@ button,select,input{font:inherit;color:inherit}
 .kpi b{display:block;font-size:22px;font-weight:700;white-space:nowrap}
 .kpi span{font-size:12px;color:var(--mute)}
 .stage{display:inline-block;padding:1px 8px;border-radius:4px;color:#fff;font-size:18px}
-</style>
-<header class="top">
-  <div>
-    <h1>대전역 일대 재난위험지도</h1>
-    <p>개인 테스트용 프로토타입 · 건물은 GIS건물통합정보, 도로·하천·철도·역은 OpenStreetMap, CCTV는 대전시 교통 관제·차량방범·불법주정차용, 대피소는 가상 배치다</p>
-  </div>
-  <div class="kpis" id="kpis"></div>
-</header>
-
-<style>
-.wrap{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;gap:0;min-height:620px}
-.side{background:var(--panel);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:18px}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr) 330px;min-height:680px}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:16px;max-height:820px;overflow:auto}
 .side h2,.detail h2{font-size:13px;font-weight:700;color:var(--mute)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 6px;min-height:40px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.chk{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--acc)}
 .rain b{font-size:28px;font-weight:700}
 .rain input{width:100%;accent-color:var(--water);height:32px}
@@ -58,9 +43,59 @@ button,select,input{font:inherit;color:inherit}
 .legend i{flex:1}
 .lgtxt{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .note{font-size:12px;color:var(--mute);margin:6px 0 0}
+.mapbox{position:relative;min-height:680px}
+#map{position:absolute;inset:0}
+.loading{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);z-index:5;font-size:15px;color:var(--mute)}
+.detail{background:var(--panel);border-left:1px solid var(--line);padding:16px;overflow:auto;max-height:820px}
+.detail h3{font-size:20px;font-weight:700;margin:6px 0 2px}
+.sub{color:var(--mute);font-size:13px}
+.grade{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:4px;color:#fff;font-weight:700}
+.rows{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.row em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.facts{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.facts dt{color:var(--mute)}.facts dd{margin:0}
+.formula{margin-top:14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.band{padding:22px max(3vw,14px) 34px}
+.band h2{font-size:18px;font-weight:700}
+.band .sub{margin:4px 0 12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+details{margin-top:18px;font-size:13px;color:var(--mute)}
+details p{margin:6px 0;max-width:90ch}
+.maplibregl-ctrl-attrib{font-size:11px}
+@media(max-width:1100px){.wrap{grid-template-columns:220px minmax(0,1fr)}.detail{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);max-height:none}}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);max-height:none;display:grid;grid-template-columns:1fr 1fr}.side section:first-child{grid-column:1/-1}.mapbox{min-height:460px}}
+@media(max-width:460px){.side{grid-template-columns:1fr}}
 </style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>대전 동·중·서구 재난위험지도</h1>
+    <p>개인 테스트용 프로토타입 · 건물은 GIS건물통합정보, 도로망은 표준노드링크, CCTV는 대전시 공공데이터, 대피소는 가상 배치다</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+
 <div class="wrap">
 <aside class="side">
+  <section>
+    <h2>지역</h2>
+    <div class="seg" id="gus">
+      <button data-g="" aria-pressed="true">전체</button>
+      <button data-g="동구" aria-pressed="false">동구</button>
+      <button data-g="중구" aria-pressed="false">중구</button>
+      <button data-g="서구" aria-pressed="false">서구</button>
+    </div>
+  </section>
   <section>
     <h2>시나리오</h2>
     <div class="seg" id="modes">
@@ -74,7 +109,7 @@ button,select,input{font:inherit;color:inherit}
   </section>
   <section>
     <h2>소방 도달시간 기준</h2>
-    <div class="seg" style="margin-top:8px">
+    <div class="seg">
       <button data-tt="free" aria-pressed="true">제한속도</button>
       <button data-tt="rush" aria-pressed="false"><span class="trl">최신</span> 소통</button>
     </div>
@@ -84,95 +119,52 @@ button,select,input{font:inherit;color:inherit}
     <h2>시간당 강우량 (가정)</h2>
     <b id="rainv">40</b> <span>mm/h</span>
     <input type="range" id="rain" min="0" max="110" step="5" value="40" aria-label="시간당 강우량">
-    <p class="note">강우량에 따라 하천 범람 범위와 지하공간 침수 가능성이 달라진다</p>
+    <p class="note">하천 규모별로 범람 범위와 지하공간 침수 가능성이 달라진다</p>
   </section>
   <section>
     <h2>레이어</h2>
-    <label class="chk"><input type="checkbox" data-l="bg" checked>배경지도 (OSM)</label>
     <label class="chk"><input type="checkbox" data-l="floodz" checked>침수 예상 범위</label>
-    <label class="chk"><input type="checkbox" data-l="ug" checked>지하상가</label>
-    <label class="chk"><input type="checkbox" data-l="shel" checked>대피소</label>
-    <label class="chk"><input type="checkbox" data-l="reach">대피소 500m 도달권</label>
-    <label class="chk"><input type="checkbox" data-l="net">도로 소통 (<span class="trl"></span>)</label>
+    <label class="chk"><input type="checkbox" data-l="gu" checked>구 경계</label>
+    <label class="chk"><input type="checkbox" data-l="links">도로 소통 (<span class="trl"></span>)</label>
     <label class="chk"><input type="checkbox" data-l="cctv" checked>CCTV (교통·방범·주정차)</label>
-    <label class="chk"><input type="checkbox" data-l="park" checked>공원·광장</label>
+    <label class="chk"><input type="checkbox" data-l="fire" checked>소방서·안전센터</label>
+    <label class="chk"><input type="checkbox" data-l="shel">대피소 (가상)</label>
+    <label class="chk"><input type="checkbox" data-l="sta" checked>철도·지하철역</label>
+    <label class="chk"><input type="checkbox" data-l="park" checked>공원</label>
+    <label class="chk"><input type="checkbox" data-l="ug" checked>지하상가 (개략)</label>
   </section>
   <section>
-    <h2 id="lgname">위험지수</h2>
+    <h2 id="lgname">종합 위험지수</h2>
     <div class="legend" id="legend"></div>
     <div class="lgtxt"><span id="lglo">낮음</span><span id="lghi">매우 높음</span></div>
   </section>
 </aside>
 
-<style>
-.mapbox{position:relative;background:var(--land);overflow:hidden;touch-action:none}
-#map{display:block;width:100%;height:100%;min-height:560px;cursor:grab;user-select:none}
-#map.drag{cursor:grabbing}
-#map [data-k]{cursor:pointer}
-#map .bd:hover{stroke:var(--ink);stroke-width:1.6}
-#map .nr{fill-opacity:.4}
-#map .sel{stroke:var(--acc)!important;stroke-width:2.6!important}
-.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
-.zoom button{width:40px;height:40px;border:1px solid var(--line);background:var(--panel);border-radius:6px;font-size:18px;cursor:pointer}
-.maptag{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mute);background:var(--panel);padding:3px 8px;border-radius:4px;border:1px solid var(--line)}
-.lbl{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;pointer-events:none;font-weight:500}
-.lbl.big{font-size:14px;font-weight:700}
-</style>
 <main class="mapbox">
-  <svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="대전역 일대 지도"></svg>
-  <div class="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button><button id="zre" aria-label="원래 크기" style="font-size:13px">↺</button></div>
-  <div class="maptag">건물: GIS건물통합정보 · 도로망: 표준노드링크 · 배경: © OpenStreetMap 기여자 (ODbL) · 가로 약 2.2km</div>
+  <div id="map" role="region" aria-label="대전 동·중·서구 재난위험지도"></div>
+  <div class="loading" id="loading">지도 데이터를 불러오는 중이다</div>
 </main>
 
-<style>
-.detail{background:var(--panel);border-left:1px solid var(--line);padding:16px;overflow:auto;max-height:760px}
-.detail h3{font-size:20px;font-weight:700;margin:6px 0 2px}
-.sub{color:var(--mute);font-size:13px}
-.grade{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:4px;color:#fff;font-weight:700}
-.rows{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-.row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:4px}
-.row em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
-.facts{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
-.facts dt{color:var(--mute)}.facts dd{margin:0}
-.formula{margin-top:14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
-</style>
 <aside class="detail" id="detail" aria-live="polite"></aside>
 </div>
 
-<style>
-.band{padding:22px max(3vw,14px) 34px}
-.band h2{font-size:18px;font-weight:700}
-.band .sub{margin:4px 0 12px}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:14px}
-th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg)}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
-tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-details{margin-top:18px;font-size:13px;color:var(--mute)}
-details p{margin:6px 0;max-width:80ch}
-@media(max-width:1100px){.wrap{grid-template-columns:220px minmax(0,1fr)}.detail{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);max-height:none}}
-@media(max-width:700px){.wrap{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}#map{min-height:420px}.side{display:grid;grid-template-columns:1fr 1fr}.side section:first-child{grid-column:1/-1}}
-@media(max-width:460px){.side{grid-template-columns:1fr}}
-</style>
 <section class="band">
   <h2>우선 관리 대상 건물</h2>
-  <p class="sub" id="tsub">현재 시나리오에서 위험지수가 높은 순서. 행을 누르면 지도에서 해당 건물을 선택한다</p>
+  <p class="sub" id="tsub">현재 시나리오에서 위험지수가 높은 순서. 행을 누르면 지도에서 해당 건물로 이동한다</p>
   <div class="scroll"><table>
-    <thead><tr><th>건물</th><th>용도</th><th>주 위험</th><th>위험지수</th><th>안전점수 S</th><th>최근접 대피소</th></tr></thead>
+    <thead><tr><th>건물</th><th>구</th><th>용도</th><th>주 위험</th><th>위험지수</th><th>안전점수 S</th><th>소방 도달</th></tr></thead>
     <tbody id="tbody"></tbody>
   </table></div>
   <details>
     <summary>산출 방식</summary>
-    <p>위험지수 R = 재해위험 H × 노출 E × (1 − 0.6 × S). H는 시나리오별 0~1 값이고, E는 연면적 기반 노출 규모, S는 대응역량을 나타내는 안전점수다. 종합 위험은 세 시나리오 중 최댓값으로 둔다.</p>
-    <p>S = 0.30·S_shelter + 0.20·S_transit + 0.15·S_park + 0.20·S_monitor + 0.15·S_road. 각 항목은 대피소·지하철역·공원까지의 거리, 반경 200m 안 교통 관제용·차량방범용·불법주정차용 CCTV 수(2대 이상 만점)로 0~1 정규화했다. S_road는 소방 도달시간으로 바꿔서 2분 이하를 1, 7분 이상을 0으로 둔다. 도달시간은 국토교통부 표준노드링크(2026.12.01) 도로망에서 OSM에 등록된 소방서로부터의 최단시간이다. 제한속도 기준과, 국가교통정보센터 소통정보(지도 범위 링크, 하루 세 번 GitHub Actions로 자동 수집)의 통행시간을 넣은 기준 두 가지를 계산했다. 소통정보가 없는 링크는 제한속도를 쓰고, 출동 준비시간과 긴급차량의 우선 통행은 반영하지 않았다.</p>
-    <p>H의 산식, 결합 계수 0.6, 등급 경계값은 테스트용으로 정한 값이며 검증 대상이다. 건물 외곽선과 용도·구조·사용승인일·층수·연면적은 GIS건물통합정보(2026.12.09) 값이고, 도로·하천·역은 OSM(2026.11.08 추출본)이다. 건축물대장과 연계되지 않은 건물은 속성이 비어 있어 흐리게 표시했다. CCTV는 대전시 교통 관제용 9대, 차량방범용 2대, 불법주정차용 33대(2026.12.10 조회, 지도 범위 기준)가 들어 있고 골목 단위 생활방범 CCTV는 빠져 있다. 대피소·지하상가 범위는 가상이고, 침수 범위는 하천 중심선 버퍼라서 홍수위험지도와 대피소 목록으로 교체하기 전까지 위험 순위는 참고용이다.</p>
+    <p>위험지수 R = H × E × (1 − 0.6 × S). H는 시나리오별 0~1 재해위험, E는 연면적 기반 노출(로그 정규화), S는 대응역량을 나타내는 안전점수다. 종합 위험은 세 시나리오 중 최댓값이다.</p>
+    <p>침수 H는 하천까지의 거리를 하천 규모 계수(갑천 1.6, 유등천 1.3, 대전천 1.0, 진잠천·유성천 0.6, 가양천 0.5, 대동천 0.4, 그 밖의 하천 0.5, 소하천 0.3)로 나눈 유효거리, 지하층, 지하상가 인접 여부, 강우량으로 계산한다. 화재 H는 경과연수, 구조, 용도, 층수, 반경 30m 건물 밀집도로, 인파 밀집 H는 대전역·서대전역과 지하철역까지의 거리, 지하상가 인접, 용도·연면적으로 계산한다.</p>
+    <p>S = 0.30·대피소 + 0.20·대중교통 + 0.15·공원 + 0.20·CCTV + 0.15·소방 도달. 대피소는 1.5km 격자 위 가상 배치이고, CCTV는 반경 200m 안 교통 관제용·차량방범용·불법주정차용 대수(2대 이상 만점)다. 소방 도달은 표준노드링크(2026.12.01)에서 OSM에 등록된 소방서·119안전센터로부터의 최단시간으로 2분 이하 1점, 7분 이상 0점이다. 소통 기준은 국가교통정보센터 통행시간을 넣어 다시 계산하고, 소통정보가 없는 링크는 제한속도를 쓴다.</p>
+    <p>모든 계수와 등급 경계값은 테스트용으로 정한 값이며 검증 대상이다. 침수 범위는 하천 중심선 버퍼라서 홍수위험지도로 교체하기 전까지 참고용이다. OSM에 등록되지 않은 119안전센터가 있어 소방 도달시간은 실제보다 길게 나올 수 있다.</p>
   </details>
 </section>
 
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
