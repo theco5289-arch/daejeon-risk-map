@@ -26,28 +26,17 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
       PYTHONUTF8: "1"
+    defaults:
+      run:
+        # PC의 PowerShell 실행 정책이 임시 스크립트를 막아서 cmd로 실행한다
+        shell: cmd
     steps:
       - uses: actions/checkout@v4
       - name: Python 확인
-        shell: powershell
         run: python --version
       - name: 소통정보 받기와 도달시간 재계산
-        shell: powershell
         env:
           ITS_API_KEY: ${{ secrets.ITS_API_KEY }}
         run: python scripts/update_traffic.py
       - name: 변경 사항 커밋
-        shell: powershell
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/traffic.json data/traffic_history.json
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 0) {
-            Write-Output "변경 없음"
-          } else {
-            $t = Get-Date -Format "yyyy-MM-dd HH:mm"
-            git commit -m "교통소통정보 갱신 $t"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          }
+        run: python scripts/commit_traffic.py
