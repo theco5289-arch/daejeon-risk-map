@@ -23,6 +23,8 @@
 2. Settings → Secrets and variables → Actions → New repository secret에 `ITS_API_KEY`(국가교통정보센터 오픈API 인증키)를 등록한다.
 3. Actions 탭에서 "교통소통정보 갱신"을 열고 Run workflow로 한 번 실행해 동작을 확인한다.
 
+국가교통정보센터 API가 GitHub 호스팅 서버(해외)의 접속을 받지 않아 TLS 연결 단계에서 시간 초과가 난다. 그래서 갱신 워크플로는 Windows PC에 등록한 자체 호스팅 실행기(`runs-on: [self-hosted, Windows]`)에서 돌린다. PC에는 Git과 Python(모든 사용자용 설치, PATH 등록)이 필요하고, 정해진 시각에 PC가 꺼져 있으면 그 회차는 건너뛴다. 공개 저장소이므로 Settings → Actions → General에서 외부 기여자의 워크플로 실행에 승인을 요구하도록 설정해 둔다.
+
 인증키는 저장소 파일에 넣지 않는다. 브라우저는 저장소의 json만 읽으므로 키가 노출되지 않는다.
 
 ## 산출 방식 요약
