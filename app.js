@@ -75,7 +75,7 @@ function buildMap(){
     map.addSource('aux',{type:'geojson',data:fc([],x=>x)});
     const L=(o,before)=>map.addLayer(o,before);
     L({id:'park',type:'fill',source:'park',paint:{'fill-color':'#7fb37a','fill-opacity':.35}});
-    L({id:'floodz',type:'line',source:'riv',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#3b7db6','line-opacity':.18,'line-width':meters(2*reach(st.rain),'f')}});
+    L({id:'floodz',type:'line',source:'riv',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2f80d1','line-opacity':.32,'line-width':meters(2*reach(st.rain),'f')}});
     L({id:'riv',type:'line',source:'riv',paint:{'line-color':'#3b7db6','line-width':['interpolate',['linear'],['zoom'],10,1,16,4]}});
     L({id:'links',type:'line',source:'links',minzoom:11,layout:{visibility:'none','line-cap':'round'},paint:{'line-width':['interpolate',['linear'],['zoom'],11,1.5,17,6],'line-color':['case',['<',['get','v'],0],'#94a3b8',['>=',['get','v'],30],'#2a9d5c',['>=',['get','v'],15],'#e0a030','#c62f2a'],'line-opacity':.85}});
     L({id:'bld',type:'fill',source:'bld',paint:{'fill-color':colorExpr(),'fill-opacity':fillOp(),'fill-outline-color':'rgba(0,0,0,.25)'}});
@@ -87,7 +87,7 @@ function buildMap(){
     L({id:'shel',type:'circle',source:'shel',layout:{visibility:'none'},paint:{'circle-radius':6,'circle-color':'#2a8a63','circle-stroke-color':'#fff','circle-stroke-width':2}});
     L({id:'sta',type:'circle',source:'sta',paint:{'circle-radius':['case',['==',['get','sub'],1],6,8],'circle-color':['case',['==',['get','sub'],1],'#2f6db3','#15202b'],'circle-stroke-color':'#fff','circle-stroke-width':2}});
     L({id:'fire',type:'circle',source:'fire',paint:{'circle-radius':8,'circle-color':'#c2410c','circle-stroke-color':'#fff','circle-stroke-width':2.5}});
-    L({id:'cctv',type:'circle',source:'cctv',minzoom:11,paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,2.5,16,6],'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':1.2}});
+    L({id:'cctv',type:'circle',source:'cctv',minzoom:14,paint:{'circle-radius':['interpolate',['linear'],['zoom'],14,3,17,6],'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':1.2}});
     const CLICK=['cctv','fire','sta','shel','ug','links','bld','park'];
     map.on('click',e=>{
       const f=map.queryRenderedFeatures(e.point,{layers:CLICK.filter(l=>map.getLayer(l)&&map.getLayoutProperty(l,'visibility')!=='none')});
