@@ -19,5 +19,12 @@
   "median_min": 10.44,
   "over5": 0.874,
   "avg_speed": 28.8
+ },
+ {
+  "t": "20261214083500",
+  "links": 8478,
+  "median_min": 10.81,
+  "over5": 0.87,
+  "avg_speed": 28.1
  }
 ]
